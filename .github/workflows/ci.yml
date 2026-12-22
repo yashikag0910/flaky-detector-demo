@@ -1,0 +1,28 @@
+name: ci
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      DATABASE_URL: sqlite://demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pytest
+      - run: |
+          if [ "${{ matrix.shard }}" = 1 ]; then files=tests/test_app.py; else files=tests/test_db.py; fi
+          pytest $files --junitxml=junit.xml -o junit_family=xunit1
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: test-results-shard-${{ matrix.shard }}-of-2-attempt-${{ github.run_attempt }}
+          path: junit.xml
