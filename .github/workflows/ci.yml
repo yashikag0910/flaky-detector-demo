@@ -11,8 +11,6 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2]
-    env:
-      DATABASE_URL: sqlite://demo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
